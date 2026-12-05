@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="WeatherNow - a city weather dashboard with current conditions and a seven-day forecast.">
+  <title>WeatherNow | City Weather Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="WeatherNow home">
+        <span class="brand-mark" aria-hidden="true">🌤️</span>
+        <span class="brand-name">WeatherNow</span>
+      </a>
+
+      <form class="search-form" role="search" id="search-form">
+        <label class="visually-hidden" for="city-input">Search for a city</label>
+        <input class="search-input" type="search" id="city-input" name="city"
+               placeholder="Search for a city" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <section class="current-card" aria-labelledby="current-heading">
+      <div class="current-main">
+        <p class="current-date">Saturday, 5 December</p>
+        <h1 class="current-city" id="current-heading">Chennai, India</h1>
+        <p class="current-condition">
+          <span class="current-icon" aria-hidden="true">⛅</span>
+          Partly cloudy
+        </p>
+      </div>
+
+      <p class="current-temp" aria-label="Temperature 29 degrees Celsius">29°C</p>
+
+      <dl class="stat-list">
+        <div class="stat">
+          <dt class="stat-label">💨 Wind speed</dt>
+          <dd class="stat-value">14 km/h</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label">💧 Humidity</dt>
+          <dd class="stat-value">68%</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="forecast" aria-labelledby="forecast-heading">
+      <h2 class="section-title" id="forecast-heading">7-day forecast</h2>
+
+      <ul class="forecast-list">
+        <li class="forecast-card">
+          <span class="forecast-day">Sun</span>
+          <span class="forecast-icon" aria-hidden="true">☀️</span>
+          <span class="forecast-max">31°</span>
+          <span class="forecast-min">24°</span>
+        </li>
+        <li class="forecast-card">
+          <span class="forecast-day">Mon</span>
+          <span class="forecast-icon" aria-hidden="true">⛅</span>
+          <span class="forecast-max">30°</span>
+          <span class="forecast-min">24°</span>
+        </li>
+        <li class="forecast-card">
+          <span class="forecast-day">Tue</span>
+          <span class="forecast-icon" aria-hidden="true">🌧️</span>
+          <span class="forecast-max">27°</span>
+          <span class="forecast-min">23°</span>
+        </li>
+        <li class="forecast-card">
+          <span class="forecast-day">Wed</span>
+          <span class="forecast-icon" aria-hidden="true">⛈️</span>
+          <span class="forecast-max">26°</span>
+          <span class="forecast-min">22°</span>
+        </li>
+        <li class="forecast-card">
+          <span class="forecast-day">Thu</span>
+          <span class="forecast-icon" aria-hidden="true">☁️</span>
+          <span class="forecast-max">28°</span>
+          <span class="forecast-min">23°</span>
+        </li>
+        <li class="forecast-card">
+          <span class="forecast-day">Fri</span>
+          <span class="forecast-icon" aria-hidden="true">🌤️</span>
+          <span class="forecast-max">30°</span>
+          <span class="forecast-min">24°</span>
+        </li>
+        <li class="forecast-card">
+          <span class="forecast-day">Sat</span>
+          <span class="forecast-icon" aria-hidden="true">☀️</span>
+          <span class="forecast-max">32°</span>
+          <span class="forecast-min">25°</span>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>WeatherNow &middot; Week 1 layout with sample data</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
