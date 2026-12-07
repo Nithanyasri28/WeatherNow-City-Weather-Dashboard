@@ -22,6 +22,14 @@
                placeholder="Search for a city" autocomplete="off">
         <button class="btn btn-primary" type="submit">Search</button>
       </form>
+
+      <button class="unit-toggle" id="unit-toggle" type="button"
+              aria-label="Temperature unit: Celsius. Switch to Fahrenheit">
+        <span class="unit-option is-active" id="unit-option-c">°C</span>
+        <span class="unit-option" id="unit-option-f">°F</span>
+      </button>
+
+      <p class="form-message" id="search-message" role="status" aria-live="polite"></p>
     </div>
   </header>
 
@@ -29,24 +37,24 @@
 
     <section class="current-card" aria-labelledby="current-heading">
       <div class="current-main">
-        <p class="current-date">Saturday, 5 December</p>
-        <h1 class="current-city" id="current-heading">Chennai, India</h1>
+        <p class="current-date" id="current-date"></p>
+        <h1 class="current-city" id="current-heading"></h1>
         <p class="current-condition">
-          <span class="current-icon" aria-hidden="true">⛅</span>
-          Partly cloudy
+          <span class="current-icon" id="current-icon" aria-hidden="true"></span>
+          <span id="current-condition"></span>
         </p>
       </div>
 
-      <p class="current-temp" aria-label="Temperature 29 degrees Celsius">29°C</p>
+      <p class="current-temp" id="current-temp"></p>
 
       <dl class="stat-list">
         <div class="stat">
           <dt class="stat-label">💨 Wind speed</dt>
-          <dd class="stat-value">14 km/h</dd>
+          <dd class="stat-value" id="current-wind"></dd>
         </div>
         <div class="stat">
           <dt class="stat-label">💧 Humidity</dt>
-          <dd class="stat-value">68%</dd>
+          <dd class="stat-value" id="current-humidity"></dd>
         </div>
       </dl>
     </section>
@@ -54,57 +62,14 @@
     <section class="forecast" aria-labelledby="forecast-heading">
       <h2 class="section-title" id="forecast-heading">7-day forecast</h2>
 
-      <ul class="forecast-list">
-        <li class="forecast-card">
-          <span class="forecast-day">Sun</span>
-          <span class="forecast-icon" aria-hidden="true">☀️</span>
-          <span class="forecast-max">31°</span>
-          <span class="forecast-min">24°</span>
-        </li>
-        <li class="forecast-card">
-          <span class="forecast-day">Mon</span>
-          <span class="forecast-icon" aria-hidden="true">⛅</span>
-          <span class="forecast-max">30°</span>
-          <span class="forecast-min">24°</span>
-        </li>
-        <li class="forecast-card">
-          <span class="forecast-day">Tue</span>
-          <span class="forecast-icon" aria-hidden="true">🌧️</span>
-          <span class="forecast-max">27°</span>
-          <span class="forecast-min">23°</span>
-        </li>
-        <li class="forecast-card">
-          <span class="forecast-day">Wed</span>
-          <span class="forecast-icon" aria-hidden="true">⛈️</span>
-          <span class="forecast-max">26°</span>
-          <span class="forecast-min">22°</span>
-        </li>
-        <li class="forecast-card">
-          <span class="forecast-day">Thu</span>
-          <span class="forecast-icon" aria-hidden="true">☁️</span>
-          <span class="forecast-max">28°</span>
-          <span class="forecast-min">23°</span>
-        </li>
-        <li class="forecast-card">
-          <span class="forecast-day">Fri</span>
-          <span class="forecast-icon" aria-hidden="true">🌤️</span>
-          <span class="forecast-max">30°</span>
-          <span class="forecast-min">24°</span>
-        </li>
-        <li class="forecast-card">
-          <span class="forecast-day">Sat</span>
-          <span class="forecast-icon" aria-hidden="true">☀️</span>
-          <span class="forecast-max">32°</span>
-          <span class="forecast-min">25°</span>
-        </li>
-      </ul>
+      <ul class="forecast-list" id="forecast-list"></ul>
     </section>
 
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>WeatherNow &middot; Week 1 layout with sample data</p>
+      <p>WeatherNow &middot; Week 2 &ndash; dynamic rendering with sample data</p>
     </div>
   </footer>
 
