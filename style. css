@@ -1,7 +1,7 @@
 /* ==========================================================
-   WeatherNow - Week 1 styles
+   WeatherNow - styles (Week 1 layout + Week 2 additions)
    1. Variables  2. Base  3. Layout  4. Header  5. Current card
-   6. Forecast   7. Footer  8. Responsive
+   6. Forecast   7. Footer  8. Week 2 additions  9. Week 3 additions  10. Responsive
    ========================================================== */
 
 /* 1. CSS variables: change colours here and the whole site updates */
@@ -115,6 +115,7 @@ input:focus-visible {
 }
 
 .brand {
+  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -276,7 +277,77 @@ input:focus-visible {
   border-top: 1px solid var(--color-border);
 }
 
-/* 8. Responsive */
+/* 8. Week 2 additions: unit toggle and search message */
+.unit-toggle {
+  display: inline-flex;
+  padding: 3px;
+  font: inherit;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.unit-option {
+  padding: 0.4rem 0.7rem;
+  font-weight: 600;
+  color: #b8c7d6;
+  border-radius: 7px;
+}
+
+.unit-option.is-active {
+  color: var(--color-ink);
+  background: #ffffff;
+}
+
+.search-input.is-invalid {
+  border-color: var(--color-accent);
+}
+
+.form-message {
+  flex: 1 0 100%;
+  font-size: 0.9rem;
+}
+
+.form-message:empty {
+  display: none;
+}
+
+.form-message.is-error {
+  color: #ffd08a;
+}
+
+.form-message.is-success {
+  color: #bfe6d4;
+}
+
+/* 9. Week 3 additions: loading, disabled button, data source note */
+.form-message.is-loading {
+  color: #b8c7d6;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.main-content.is-loading .current-card,
+.main-content.is-loading .forecast {
+  opacity: 0.6;
+}
+
+.data-source {
+  flex: 1 0 100%;
+  margin-top: -0.5rem;
+  color: #b8c7d6;
+  font-size: 0.8rem;
+}
+
+.footer-link {
+  color: var(--color-primary);
+}
+
+/* 10. Responsive */
 @media (max-width: 720px) {
   /* Stretch goal: forecast scrolls sideways inside its own row */
   .forecast-list {
@@ -311,7 +382,15 @@ input:focus-visible {
     min-width: 0;
   }
 
+  /* Phone header: brand and unit toggle on row one, search on row two */
+  .brand { order: 1; }
+  .unit-toggle { order: 2; }
+
   .search-form {
+    order: 3;
+    flex: 1 0 100%;
     max-width: none;
   }
+
+  .form-message { order: 4; }
 }
