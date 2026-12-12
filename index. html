@@ -20,7 +20,7 @@
         <label class="visually-hidden" for="city-input">Search for a city</label>
         <input class="search-input" type="search" id="city-input" name="city"
                placeholder="Search for a city" autocomplete="off">
-        <button class="btn btn-primary" type="submit">Search</button>
+        <button class="btn btn-primary" id="search-button" type="submit">Search</button>
       </form>
 
       <button class="unit-toggle" id="unit-toggle" type="button"
@@ -33,7 +33,7 @@
     </div>
   </header>
 
-  <main class="container main-content">
+  <main class="container main-content" id="dashboard" aria-busy="false">
 
     <section class="current-card" aria-labelledby="current-heading">
       <div class="current-main">
@@ -57,6 +57,8 @@
           <dd class="stat-value" id="current-humidity"></dd>
         </div>
       </dl>
+
+      <p class="data-source" id="data-source"></p>
     </section>
 
     <section class="forecast" aria-labelledby="forecast-heading">
@@ -69,7 +71,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>WeatherNow &middot; Week 2 &ndash; dynamic rendering with sample data</p>
+      <p>WeatherNow &middot; Week 3 &ndash; live data from <a class="footer-link" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
     </div>
   </footer>
 
