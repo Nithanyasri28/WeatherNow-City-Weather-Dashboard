@@ -1,8 +1,16 @@
-/* WeatherNow - Week 2
-   Renders the dashboard from JavaScript data.
+/* WeatherNow - Week 3
+   Live weather from the free Open-Meteo API (no API key needed).
    Temperatures are stored in Celsius and converted only when displayed. */
 
-/* ---------- 1. Sample data (all temperatures in Celsius) ---------- */
+/* ---------- 1. Settings ---------- */
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const DEFAULT_CITY = "Chennai";      // loaded when the page opens
+const REQUEST_TIMEOUT_MS = 10000;    // stop waiting after 10 seconds
+
+/* ---------- 2. Sample data (Week 2) ----------
+   Only used until the first live result arrives, or if it cannot be loaded.
+   The page labels it as sample data. All temperatures are in Celsius. */
 const sampleWeather = {
   current: {
     city: "Chennai, India",
@@ -23,18 +31,57 @@ const sampleWeather = {
   ]
 };
 
-/* ---------- 2. State and page elements ---------- */
-let unit = "C"; // "C" for Celsius or "F" for Fahrenheit
+/* ---------- 3. Weather codes ----------
+   Open-Meteo sends a number for the weather. Each code maps to [description, emoji]. */
+const weatherCodes = {
+  0:  ["Clear sky", "☀️"],
+  1:  ["Mainly clear", "🌤️"],
+  2:  ["Partly cloudy", "⛅"],
+  3:  ["Overcast", "☁️"],
+  45: ["Fog", "🌫️"],
+  48: ["Fog", "🌫️"],
+  51: ["Light drizzle", "🌦️"],
+  53: ["Drizzle", "🌦️"],
+  55: ["Heavy drizzle", "🌦️"],
+  56: ["Freezing drizzle", "🌧️"],
+  57: ["Freezing drizzle", "🌧️"],
+  61: ["Light rain", "🌧️"],
+  63: ["Rain", "🌧️"],
+  65: ["Heavy rain", "🌧️"],
+  66: ["Freezing rain", "🌧️"],
+  67: ["Freezing rain", "🌧️"],
+  71: ["Light snow", "❄️"],
+  73: ["Snow", "❄️"],
+  75: ["Heavy snow", "❄️"],
+  77: ["Snow grains", "🌨️"],
+  80: ["Light rain showers", "🌦️"],
+  81: ["Rain showers", "🌧️"],
+  82: ["Heavy rain showers", "🌧️"],
+  85: ["Snow showers", "🌨️"],
+  86: ["Heavy snow showers", "🌨️"],
+  95: ["Thunderstorm", "⛈️"],
+  96: ["Thunderstorm with hail", "⛈️"],
+  99: ["Thunderstorm with hail", "⛈️"]
+};
+
+/* ---------- 4. State and page elements ---------- */
+let unit = "C";                    // "C" for Celsius or "F" for Fahrenheit
+let weather = sampleWeather;       // the data currently shown on screen
+let isLive = false;                // true once real data has been loaded
+let isLoading = false;             // true while a search is running
 
 const searchForm = document.getElementById("search-form");
 const cityInput = document.getElementById("city-input");
+const searchButton = document.getElementById("search-button");
 const searchMessage = document.getElementById("search-message");
 const unitToggle = document.getElementById("unit-toggle");
 const unitOptionC = document.getElementById("unit-option-c");
 const unitOptionF = document.getElementById("unit-option-f");
 const forecastList = document.getElementById("forecast-list");
+const dashboard = document.getElementById("dashboard");
+const dataSource = document.getElementById("data-source");
 
-/* ---------- 3. Helper functions ---------- */
+/* ---------- 5. Helper functions ---------- */
 
 // Formula: F = C * 9 / 5 + 32
 function toFahrenheit(c) {
@@ -47,17 +94,29 @@ function formatTemperature(celsius) {
   return Math.round(value) + "°";
 }
 
-// Picks an emoji that matches a condition. Order matters: "partly cloudy" is checked before "cloudy".
+// Accepts an Open-Meteo number (like 63) or a text condition (like "Rainy") and returns an emoji.
 function getWeatherEmoji(condition) {
+  // A number: look it up in the weather code table
+  if (typeof condition === "number") {
+    return weatherCodes[condition] ? weatherCodes[condition][1] : "🌡️";
+  }
+
+  // Text (used by the sample data). Order matters: "partly cloudy" is checked before "cloudy".
   const text = String(condition).toLowerCase();
 
   if (text.includes("partly")) return "⛅";
   if (text.includes("storm") || text.includes("thunder")) return "⛈️";
   if (text.includes("snow")) return "❄️";
-  if (text.includes("rain") || text.includes("shower")) return "🌧️";
-  if (text.includes("cloud")) return "☁️";
+  if (text.includes("rain") || text.includes("shower") || text.includes("drizzle")) return "🌧️";
+  if (text.includes("fog")) return "🌫️";
+  if (text.includes("cloud") || text.includes("overcast")) return "☁️";
   if (text.includes("sun") || text.includes("clear")) return "☀️";
   return "🌡️"; // default for unknown conditions
+}
+
+// Turns a weather code into words users can read, e.g. 63 -> "Rain"
+function getWeatherDescription(code) {
+  return weatherCodes[code] ? weatherCodes[code][0] : "Unknown conditions";
 }
 
 // "2026-12-06" -> "Sun". Adding T00:00:00 keeps the date in local time.
@@ -71,99 +130,69 @@ function getLongDate(dateString) {
   });
 }
 
-// "  new   york " -> "New York"
-function formatCityName(text) {
-  return text
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLowerCase()
-    .replace(/(^|\s)\S/g, function (letter) { return letter.toUpperCase(); });
+// Creates an Error that carries a short code so the catch block can choose the right message
+function createError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
 }
 
-/* ---------- 4. Rendering ---------- */
+/* ---------- 6. Talking to the API ---------- */
 
-// Fills the current weather card. textContent is used for the city because it comes from the user.
-function renderCurrent(data) {
-  document.getElementById("current-date").textContent = getLongDate(data.date);
-  document.getElementById("current-heading").textContent = data.city;
-  document.getElementById("current-icon").textContent = getWeatherEmoji(data.condition);
-  document.getElementById("current-condition").textContent = data.condition;
-  document.getElementById("current-wind").textContent = data.windSpeed + " km/h";
-  document.getElementById("current-humidity").textContent = data.humidity + "%";
+// Downloads JSON from a URL. Throws if the server replies with an error status.
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, REQUEST_TIMEOUT_MS);
 
-  const temp = document.getElementById("current-temp");
-  temp.textContent = formatTemperature(data.temperature).replace("°", "°" + unit);
-  temp.setAttribute(
-    "aria-label",
-    "Temperature " + Math.round(unit === "F" ? toFahrenheit(data.temperature) : data.temperature) +
-      " degrees " + (unit === "F" ? "Fahrenheit" : "Celsius")
-  );
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+
+    if (!response.ok) {
+      throw createError("API_ERROR", "The server replied with status " + response.status);
+    }
+
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-// Builds one forecast card per day using a template literal
-function renderForecast(days) {
-  forecastList.innerHTML = days
-    .map(function (day) {
-      return `
-        <li class="forecast-card">
-          <span class="forecast-day">${getDayName(day.date)}</span>
-          <span class="forecast-icon" aria-hidden="true">${getWeatherEmoji(day.condition)}</span>
-          <span class="forecast-max">${formatTemperature(day.max)}</span>
-          <span class="forecast-min">${formatTemperature(day.min)}</span>
-        </li>`;
-    })
-    .join("");
-}
+// Step 1: city name -> name, country, latitude, longitude
+async function getCoordinates(city) {
+  // URLSearchParams safely encodes spaces and special characters in the city name
+  const params = new URLSearchParams({ name: city, count: 1, language: "en", format: "json" });
+  const data = await fetchJson(GEOCODING_URL + "?" + params);
 
-// Redraws the whole dashboard from the stored Celsius data
-function renderDashboard() {
-  renderCurrent(sampleWeather.current);
-  renderForecast(sampleWeather.daily);
-}
-
-// Updates the toggle button so it shows which unit is active
-function updateUnitToggle() {
-  unitOptionC.classList.toggle("is-active", unit === "C");
-  unitOptionF.classList.toggle("is-active", unit === "F");
-  unitToggle.setAttribute(
-    "aria-label",
-    unit === "C"
-      ? "Temperature unit: Celsius. Switch to Fahrenheit"
-      : "Temperature unit: Fahrenheit. Switch to Celsius"
-  );
-}
-
-function showMessage(text, type) {
-  searchMessage.textContent = text;
-  searchMessage.className = "form-message" + (text ? " is-" + type : "");
-  cityInput.classList.toggle("is-invalid", type === "error");
-}
-
-/* ---------- 5. Event listeners (each added once) ---------- */
-
-unitToggle.addEventListener("click", function () {
-  unit = unit === "C" ? "F" : "C";
-  updateUnitToggle();
-  renderDashboard();
-});
-
-searchForm.addEventListener("submit", function (event) {
-  event.preventDefault(); // stop the page from reloading
-
-  const city = formatCityName(cityInput.value);
-
-  if (city === "") {
-    showMessage("Please enter a city name to search.", "error");
-    cityInput.focus();
-    return;
+  // When nothing matches, the API leaves out "results" completely
+  if (!data.results || data.results.length === 0) {
+    throw createError("CITY_NOT_FOUND", "City not found");
   }
 
-  // Week 2 has no live data: only the city name changes, the weather values stay as sample data.
-  sampleWeather.current.city = city;
-  renderCurrent(sampleWeather.current);
-  showMessage("Showing sample weather for " + city + ". Live data arrives in Week 3.", "success");
-});
+  const place = data.results[0];
+  return {
+    name: place.name,
+    country: place.country || "",
+    latitude: place.latitude,
+    longitude: place.longitude
+  };
+}
 
-/* ---------- 6. First render when the page loads ---------- */
-updateUnitToggle();
-renderDashboard();
+// Step 2: latitude and longitude -> current weather and 7-day forecast
+async function getWeather(lat, lon) {
+  const params = new URLSearchParams({
+    latitude: lat,
+    longitude: lon,
+    current: "temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min",
+    timezone: "auto",
+    forecast_days: 7
+  });
+  const data = await fetchJson(FORECAST_URL + "?" + params);
+
+  if (!data.current || !data.daily || !Array.isArray(data.daily.time)) {
+    throw createError("API_ERROR", "The weather data was incomplete");
+  }
+
+  // Reshape the response so renderCurrent() and renderForecast() keep working.
+  // Temperatures stay in Celsius (the API default).
+  const daily = da
