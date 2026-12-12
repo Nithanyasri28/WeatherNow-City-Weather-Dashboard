@@ -28,6 +28,18 @@ This week builds the static dashboard layout using **sample data only**. Searchi
 
 • City search with validation: empty or whitespace-only input shows a helpful message; a valid city updates the city name (weather values stay as sample data)
 
+
+**Week 3 – live data:**
+
+- `getCoordinates(city)` turns a city name into latitude and longitude (Open-Meteo Geocoding API)
+- `getWeather(lat, lon)` fetches current weather and the 7-day forecast (Open-Meteo Forecast API)
+- Weather codes are mapped to readable descriptions and emojis
+- Loading message, disabled Search button while loading, and no duplicate searches
+- Friendly messages for: empty search, city not found, network failure, slow request and server error
+- The °C/°F toggle works with live data
+- A note on the card shows whether data is live or sample data
+
+
 ## Technologies
 
 HTML5, CSS3, JavaScript (minimal in Week 1)
@@ -40,7 +52,7 @@ WeatherNow-City-Weather-Dashboard/
 ├── style.css
 ├── script.js
 ├── README.md
-└── screenshots/
+
 ```
 
 ## How to run
