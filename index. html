@@ -38,7 +38,11 @@
     <section class="current-card" aria-labelledby="current-heading">
       <div class="current-main">
         <p class="current-date" id="current-date"></p>
-        <h1 class="current-city" id="current-heading"></h1>
+        <div class="city-row">
+          <h1 class="current-city" id="current-heading"></h1>
+          <button class="btn save-button" id="save-button" type="button" disabled>Save City</button>
+        </div>
+        <p class="save-message" id="save-message" role="status" aria-live="polite"></p>
         <p class="current-condition">
           <span class="current-icon" id="current-icon" aria-hidden="true"></span>
           <span id="current-condition"></span>
@@ -61,6 +65,12 @@
       <p class="data-source" id="data-source"></p>
     </section>
 
+    <section class="saved" aria-labelledby="saved-heading">
+      <h2 class="section-title" id="saved-heading">Saved Cities</h2>
+      <p class="saved-empty" id="saved-empty">No saved cities yet. Search for a city, then select Save City.</p>
+      <ul class="saved-list" id="saved-list"></ul>
+    </section>
+
     <section class="forecast" aria-labelledby="forecast-heading">
       <h2 class="section-title" id="forecast-heading">7-day forecast</h2>
 
@@ -71,7 +81,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>WeatherNow &middot; Week 3 &ndash; live data from <a class="footer-link" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
+      <p>WeatherNow &middot; Week 4 &ndash; live data from <a class="footer-link" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></p>
     </div>
   </footer>
 
