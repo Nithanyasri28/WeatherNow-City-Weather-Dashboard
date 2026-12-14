@@ -394,3 +394,50 @@ input:focus-visible {
 
   .form-message { order: 4; }
 }
+
+/* Week 4 additions */
+.btn { min-height: 44px; }
+
+.city-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0.15rem 0 0.5rem;
+}
+.city-row .current-city { margin: 0; overflow-wrap: anywhere; }
+
+.save-button { color: #ffffff; background: var(--color-primary); }
+.save-button:hover:enabled { background: var(--color-primary-dark); }
+.save-message { margin-bottom: 0.5rem; color: #ffd08a; font-size: 0.9rem; }
+.save-message:empty { display: none; }
+
+.saved-empty { color: var(--color-muted); }
+.saved-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.chip {
+  display: inline-flex;
+  max-width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.chip button {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip button:hover { background: var(--color-bg); }
+.chip-city {
+  padding: 0.4rem 0.5rem 0.4rem 1rem;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.chip .chip-remove { color: var(--color-muted); }
