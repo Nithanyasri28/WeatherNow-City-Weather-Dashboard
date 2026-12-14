@@ -1,4 +1,4 @@
-/* WeatherNow - Week 3
+/* WeatherNow - Week 4
    Live weather from the free Open-Meteo API (no API key needed).
    Temperatures are stored in Celsius and converted only when displayed. */
 
@@ -7,6 +7,11 @@ const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const DEFAULT_CITY = "Chennai";      // loaded when the page opens
 const REQUEST_TIMEOUT_MS = 10000;    // stop waiting after 10 seconds
+
+// localStorage key names
+const SAVED_KEY = "weathernow.savedCities";
+const LAST_KEY = "weathernow.lastCity";
+const UNIT_KEY = "weathernow.unit";
 
 /* ---------- 2. Sample data (Week 2) ----------
    Only used until the first live result arrives, or if it cannot be loaded.
@@ -80,6 +85,120 @@ const unitOptionF = document.getElementById("unit-option-f");
 const forecastList = document.getElementById("forecast-list");
 const dashboard = document.getElementById("dashboard");
 const dataSource = document.getElementById("data-source");
+
+const saveButton = document.getElementById("save-button");
+const saveMessage = document.getElementById("save-message");
+const savedList = document.getElementById("saved-list");
+const savedEmpty = document.getElementById("saved-empty");
+
+let currentLocation = null;        // { name, latitude, longitude } of the live city on screen
+let savedCities = [];
+
+/* ---------- Storage (Week 4) ---------- */
+
+// Returns null if storage is blocked, empty or holds broken JSON
+function readStorage(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch (error) {
+    return null;
+  }
+}
+
+// Returns false if the browser would not store the value
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function isValidLocation(item) {
+  return Boolean(item) &&
+    typeof item.name === "string" && item.name.trim() !== "" &&
+    Number.isFinite(item.latitude) && Math.abs(item.latitude) <= 90 &&
+    Number.isFinite(item.longitude) && Math.abs(item.longitude) <= 180;
+}
+
+// Same full name (ignoring case) or practically the same coordinates
+function isSameCity(a, b) {
+  return a.name.toLowerCase() === b.name.toLowerCase() ||
+    (Math.abs(a.latitude - b.latitude) < 0.01 && Math.abs(a.longitude - b.longitude) < 0.01);
+}
+
+// Loads the list, skipping anything invalid or repeated
+function loadSavedCities() {
+  const stored = readStorage(SAVED_KEY);
+  if (!Array.isArray(stored)) return [];
+
+  return stored.filter(isValidLocation).filter(function (city, index, list) {
+    return list.findIndex(function (other) { return isSameCity(city, other); }) === index;
+  });
+}
+
+/* ---------- Saved cities (Week 4) ---------- */
+
+// textContent keeps city names from being treated as HTML
+function createButton(className, text, label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function renderSavedCities() {
+  savedList.textContent = "";
+  savedEmpty.hidden = savedCities.length > 0;
+
+  savedCities.forEach(function (city, index) {
+    const item = document.createElement("li");
+    item.className = "chip";
+    item.append(
+      createButton("chip-city", city.name, "Show weather for " + city.name, function () {
+        loadSavedCity(city);
+      }),
+      createButton("chip-remove", "✕", "Remove " + city.name, function () {
+        removeCity(index);
+      })
+    );
+    savedList.appendChild(item);
+  });
+}
+
+function saveCurrentCity() {
+  if (!currentLocation) return;
+
+  if (savedCities.some(function (city) { return isSameCity(city, currentLocation); })) {
+    saveMessage.textContent = currentLocation.name + " is already saved.";
+    return;
+  }
+
+  savedCities.push(currentLocation);
+  const stored = writeStorage(SAVED_KEY, savedCities);
+  renderSavedCities();
+  saveMessage.textContent = stored
+    ? "Saved " + currentLocation.name + "."
+    : "Saved for now, but your browser is blocking storage.";
+}
+
+function removeCity(index) {
+  const removed = savedCities.splice(index, 1)[0];
+  const stored = writeStorage(SAVED_KEY, savedCities);
+  renderSavedCities();
+  saveMessage.textContent = stored
+    ? "Removed " + removed.name + "."
+    : "Removed for now, but your browser is blocking storage.";
+
+  // Keep keyboard users in a sensible place
+  const buttons = savedList.querySelectorAll(".chip-city");
+  const next = buttons[Math.min(index, buttons.length - 1)];
+  (next || cityInput).focus();
+}
 
 /* ---------- 5. Helper functions ---------- */
 
@@ -193,6 +312,4 @@ async function getWeather(lat, lon) {
     throw createError("API_ERROR", "The weather data was incomplete");
   }
 
-  // Reshape the response so renderCurrent() and renderForecast() keep working.
-  // Temperatures stay in Celsius (the API default).
-  const daily = da
+  // Reshape the response so renderCurrent() and
